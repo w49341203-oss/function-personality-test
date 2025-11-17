@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>你是哪種函數？心理測驗</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: linear-gradient(135deg, #dff3ff, #a8d8ff);
+        padding: 20px;
+        color: #003154;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    button {
+        width: 100%;
+        background: #4aa8ff;
+        color: white;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    button:hover {
+        background: #1c8fff;
+    }
+    .result-box {
+        text-align: center;
+        padding: 20px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container" id="quiz-container">
+    <h1>你是哪種函數？心理測驗</h1>
+    <div id="quiz"></div>
+    <button id="nextBtn" onclick="nextQuestion()">下一題</button>
+</div>
+
+<script>
+const questions = [
+  {
+    q: '早上到校的你，發現今天第一節是最不想上的科目，你會？',
+    opts: [
+      { text: '反正還是乖乖上課吧。', scores: { linear: 2, constant: 2 } },
+      { text: '情緒直接下滑，整個人變很累。', scores: { quadratic: 2, sin: 2 } },
+      { text: '開始想各種逃課方案。', scores: { tan: 2, random: 2 } },
+      { text: '轉念：搞不好會有新發現？', scores: { exponential: 2, sigmoid: 2 } }
+    ]
+  },
+  {
+    q: '小考突然公布成績，結果不是很滿意，你看到分數後第一反應？',
+    opts: [
+      { text: '好啦，下次再努力。', scores: { log: 2, decay: 2 } },
+      { text: '我怎麼會這樣！開始大起大落。', scores: { quadratic: 2, sin: 2 } },
+      { text: '算了，這種事沒有一定。', scores: { random: 2, reciprocal: 2 } },
+      { text: '立刻分析錯在哪裡。', scores: { gaussian: 2, polyline: 2 } }
+    ]
+  },
+  {
+    q: '午休同學吵很大聲，你……',
+    opts: [
+      { text: '不太受影響，照樣睡。', scores: { constant: 2, cosine: 2 } },
+      { text: '越吵我越想暴走。', scores: { tan: 2, piecewise: 2 } },
+      { text: '不睡了改做別的事。', scores: { linear: 2, exponential: 2 } },
+      { text: '看情況調整，噪音大就換地方。', scores: { sigmoid: 2, hyperbola: 2 } }
+    ]
+  },
+  {
+    q: '老師臨時宣布明天要小考，你會怎麼安排今晚？',
+    opts: [
+      { text: '照平常節奏讀一讀就好。', scores: { linear: 2, constant: 2 } },
+      { text: '先崩潰一輪，再熬夜衝刺。', scores: { quadratic: 2, tan: 2 } },
+      { text: '現在先玩，最後一兩小時再瘋狂念。', scores: { exponential: 2, factorial: 2 } },
+      { text: '做一張讀書計畫表，按步驟處理。', scores: { polyline: 2, gaussian: 2 } }
+    ]
+  },
+  {
+    q: '小組報告分組時，你通常是那一個？',
+    opts: [
+      { text: '默默把該做的部分做好的人。', scores: { linear: 2, polyline: 2 } },
+      { text: '想負責簡報，呈現時氣氛帶得很好。', scores: { sin: 2, circle: 2 } },
+      { text: '負責發想主題與各種怪點子。', scores: { random: 2, cubic: 2 } },
+      { text: '協調大家意見，讓衝突降到最低。', scores: { gaussian: 2, circle: 2 } }
+    ]
+  },
+  {
+    q: '社團要選幹部，你的反應是？',
+    opts: [
+      { text: '如果需要，我可以當，但不特別爭取。', scores: { constant: 2, sigmoid: 2 } },
+      { text: '聽起來很麻煩，能閃就閃。', scores: { reciprocal: 2, decay: 2 } },
+      { text: '好啊！幹部感覺很帥，想試試看。', scores: { exponential: 2, tan: 2 } },
+      { text: '看人手缺哪裡，我就補哪裡。', scores: { piecewise: 2, polyline: 2 } }
+    ]
+  },
+  {
+    q: '你在考試時最常出現哪種狀況？',
+    opts: [
+      { text: '照平常實力發揮，差不多就那樣。', scores: { linear: 2, constant: 2 } },
+      { text: '有時超常，有時爆掉，超極端。', scores: { tan: 2, random: 2 } },
+      { text: '前面寫很慢，但後面突然變快。', scores: { sigmoid: 2, exponential: 2 } },
+      { text: '一開始很緊張，慢慢就穩下來。', scores: { gaussian: 2, log: 2 } }
+    ]
+  },
+  {
+    q: '遇到跟朋友吵架，你通常會？',
+    opts: [
+      { text: '先冷靜一陣子，再找時間好好講開。', scores: { gaussian: 2, decay: 2 } },
+      { text: '立刻爆發把話說完，寧可吵清楚。', scores: { tan: 2, abs: 2 } },
+      { text: '會很在意，心情上下波動好幾天。', scores: { quadratic: 2, sin: 2 } },
+      { text: '默默拉開距離，之後再看要不要恢復。', scores: { reciprocal: 2, hyperbola: 2 } }
+    ]
+  },
+  {
+    q: '放學路上看到新開的飲料店，你會？',
+    opts: [
+      { text: '先觀察一下評價，再決定要不要喝。', scores: { log: 2, gaussian: 2 } },
+      { text: '立刻揪朋友一起去踩雷。', scores: { random: 2, sin: 2 } },
+      { text: '心裡記下來，下次有空再說。', scores: { decay: 2, constant: 2 } },
+      { text: '開始研究菜單上每一種組合。', scores: { cubic: 2, polyline: 2 } }
+    ]
+  },
+  {
+    q: '假日要寫作業，你最像哪種狀態？',
+    opts: [
+      { text: '每天寫一點，不喜歡最後一天爆炸。', scores: { linear: 2, log: 2 } },
+      { text: '一定是最後一天才發動超強火力。', scores: { exponential: 2, factorial: 2 } },
+      { text: '看心情，靈感來就一口氣寫完。', scores: { random: 2, sin: 2 } },
+      { text: '先排好時段表再照表操課。', scores: { polyline: 2, circle: 2 } }
+    ]
+  },
+  {
+    q: '老師上課突然點你回答問題，你最常的反應？',
+    opts: [
+      { text: '能答就答，不知道就老實說不會。', scores: { abs: 2, linear: 2 } },
+      { text: '瞬間腦袋一片空白，心跳狂飆。', scores: { quadratic: 2, sin: 2 } },
+      { text: '用開玩笑的方式化解尷尬。', scores: { sin: 2, random: 2 } },
+      { text: '事後回想一整天，默默做心理檢討。', scores: { log: 2, decay: 2 } }
+    ]
+  },
+  {
+    q: '班上要票選班服設計，你比較像？',
+    opts: [
+      { text: '選最安全、不會有人討厭的款式。', scores: { gaussian: 2, constant: 2 } },
+      { text: '想選最特別、最吸睛的那件。', scores: { tan: 2, exponential: 2 } },
+      { text: '看朋友們想選什麼就跟著投。', scores: { circle: 2, piecewise: 2 } },
+      { text: '我比較在意材質跟實穿度。', scores: { polyline: 2, log: 2 } }
+    ]
+  },
+  {
+    q: '你對「規則」的感覺是？',
+    opts: [
+      { text: '有規則比較安心，照著走就好。', scores: { constant: 2, circle: 2 } },
+      { text: '規則只是參考，有時候打破才好玩。', scores: { random: 2, tan: 2 } },
+      { text: '先理解規則背後的原因，再決定要不要遵守。', scores: { log: 2, hyperbola: 2 } },
+      { text: '一開始會照規則，熟悉後就自然調整。', scores: { sigmoid: 2, piecewise: 2 } }
+    ]
+  },
+  {
+    q: '面對一份超難的理化題目，你會？',
+    opts: [
+      { text: '先從看得懂的地方切入，一段一段拆解。', scores: { polyline: 2, gaussian: 2 } },
+      { text: '研究一下就想發明自己的解法。', scores: { cubic: 2, random: 2 } },
+      { text: '先放著，等等狀態好一點再戰。', scores: { decay: 2, reciprocal: 2 } },
+      { text: '直接找人討論，一起把它攻破。', scores: { circle: 2, sin: 2 } }
+    ]
+  },
+  {
+    q: '如果把你的一天畫成一條線，會長什麼樣子？',
+    opts: [
+      { text: '起床到睡覺差不多，穩穩的。', scores: { constant: 2, cosine: 2 } },
+      { text: '一早很低迷，越晚越High。', scores: { exponential: 2, sigmoid: 2 } },
+      { text: '中間突然會有幾個情緒大爆點。', scores: { quadratic: 2, sin: 2 } },
+      { text: '完全看不出規律，每天都不一樣。', scores: { random: 2, tan: 2 } }
+    ]
+  },
+  {
+    q: '遇到失敗時，你最像哪種反應？',
+    opts: [
+      { text: '先受傷一下，但很快會調整方向再出發。', scores: { abs: 2, linear: 2 } },
+      { text: '會一直想起來，情緒像波浪一樣反覆。', scores: { sin: 2, quadratic: 2 } },
+      { text: '當作一個資料點，冷靜分析原因。', scores: { gaussian: 2, hyperbola: 2 } },
+      { text: '表面沒事，但悄悄在心裡做大改造。', scores: { sigmoid: 2, cubic: 2 } }
+    ]
+  },
+  {
+    q: '如果有人突然誇獎你，你會？',
+    opts: [
+      { text: '有點害羞，但心裡覺得暖暖的。', scores: { circle: 2, gaussian: 2 } },
+      { text: '瞬間情緒往上衝，一整天都超好。', scores: { sin: 2, exponential: 2 } },
+      { text: '嘴上說沒有啦，心裡開始檢查自己有沒有真的那麼好。', scores: { log: 2, decay: 2 } },
+      { text: '回一句有梗的話，把氣氛炒得更嗨。', scores: { tan: 2, random: 2 } }
+    ]
+  },
+  {
+    q: '要做一件很大的決定（例如選志願、選社團），你會？',
+    opts: [
+      { text: '列出優缺點，理性分析再選。', scores: { hyperbola: 2, polyline: 2 } },
+      { text: '靠直覺，感覺對就往那裡走。', scores: { sin: 2, random: 2 } },
+      { text: '先選一個「不會後悔」的安全選項。', scores: { constant: 2, gaussian: 2 } },
+      { text: '先隨便做決定，之後再靠努力把它變好。', scores: { exponential: 2, factorial: 2 } }
+    ]
+  },
+  {
+    q: '如果把你比喻成一個圖形，你比較像？',
+    opts: [
+      { text: '圓形：喜歡照顧大家、重視和諧。', scores: { circle: 3 } },
+      { text: '鋸齒折線：充滿行動力與變化。', scores: { polyline: 3 } },
+      { text: '鐘形曲線：溫柔均衡、中間最亮。', scores: { gaussian: 3 } },
+      { text: '無法預測的波形：自由靈魂。', scores: { random: 3 } }
+    ]
+  }
+];
+
+const fnTypes = {
+    linear: 0, quadratic: 0, cubic:0, exponential:0, log:0, abs:0, sin:0,
+    cosine:0, tan:0, reciprocal:0, piecewise:0, constant:0, gaussian:0,
+    sigmoid:0, circle:0, hyperbola:0, decay:0, polyline:0, random:0, factorial:0
+};
+
+let current = 0;
+
+function renderQuestion() {
+    const q = questions[current];
+    let html = `<h2>第 ${current+1} 題</h2><p>${q.q}</p>`;
+    q.opts.forEach((o, idx) => {
+        html += `
+            <label style="display:block;margin:10px 0;">
+                <input type="radio" name="opt" value="${idx}"> ${o.text}
+            </label>
+        `;
+    });
+    document.getElementById("quiz").innerHTML = html;
+}
+
+function nextQuestion() {
+    const choose = document.querySelector("input[name='opt']:checked");
+    if (!choose) { alert("請先選一個答案！"); return; }
+
+    const opt = questions[current].opts[choose.value];
+
+    for (let key in opt.scores) {
+        fnTypes[key] += opt.scores[key];
+    }
+
+    current++;
+    if (current < questions.length) {
+        renderQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    let best = "";
+    let max = -999;
+
+    for (let t in fnTypes) {
+        if (fnTypes[t] > max) {
+            max = fnTypes[t];
+            best = t;
+        }
+    }
+
+    const descriptions = RESULT_TEXTS[best] || "（尚無描述）";
+
+    document.getElementById("quiz-container").innerHTML = `
+        <div class="result-box">
+            <h2>你是：${best} 函數！</h2>
+            <p>${descriptions}</p>
+        </div>
+    `;
+}
+
+// 這裡等你指示後我會放入完整版 20 種函數的 100 字描述
+const RESULT_TEXTS = {
+  linear: '一次函數（線性）。你做事直接、有效率，喜歡把事情排成一條清楚的路線。遇到目標時，不太需要別人催，就會自己往前走。雖然外表看起來普通，但你的穩定度和可靠度，常常是團隊裡最重要的支柱。你不愛戲劇化的起伏，更在意的是一步一步確實完成。',
+  quadratic: '二次函數（拋物線）。你的情緒和人生像一條彎曲的曲線，會有高點也會有低谷。你很敏感，也很懂得反省，常在失敗後長出新的力量。別人以為你很容易受傷，其實你每一次跌倒，都在累積一種更成熟的勇敢。你的故事通常不直線，卻很動人。',
+  cubic: '三次函數。你個性有層次、轉折多，腦中常常在跑各種「如果」的情境。你習慣從不同角度看事情，不怕走彎路，反而覺得彎路有風景。身邊的人有時覺得你難以預測，但也會被你的創意和深度吸引。你天生適合處理複雜問題。',
+  exponential: '指數函數。你是那種一開始看起來普通，但後勁超強的人。剛開始接觸新事物時可能慢半拍，但一旦進入狀況，就會瘋狂成長。別人可能會被你突然的爆發嚇到。你很適合長期投入一件事，因為你的成長曲線，本來就不是給人看前面，而是贏在後半場。',
+  log: '對數函數。你是標準慢熟型與穩定型的綜合體。不喜歡被催促，也不崇拜一夕爆紅，更在意自己是否真的理解。你習慣先把基礎打穩，再慢慢往上爬。雖然你的進步不顯眼，但卻很扎實。時間久了，別人會發現你其實非常可靠、非常深。',
+  abs: '絕對值函數。你外表看起來堅強，其實內心很敏感。受傷時會先縮起來保護自己，但恢復得也很快。你不喜歡被人踩在負的地方，會努力把自己拉回到正的狀態。你願意為在乎的人擋下很多事情，只是很少把脆弱的一面拿出來給別人看。',
+  sin: '正弦函數。你是情緒豐富、表情多、存在感強的人。開心難過都寫在臉上，壓抑不住，卻因此特別真誠。你喜歡生活有節奏，有時高、有時低，但整體仍在向前走。身邊的人可能會覺得你「很有戲」，卻也因為你，而讓生活變得比較不無聊。',
+  cosine: '餘弦函數。你比別人多一點冷靜少一點波動，像平滑規律的波。你不容易情緒失控，但也不太會誇張表達。你習慣用安靜的方式陪伴別人，很多時候只是坐在那裡，就讓人覺得安心。你不一定是最耀眼的那個，但通常是讓氣氛穩下來的那個。',
+  tan: '正切函數。你反應快、直覺強、情緒拉升速度很驚人。喜歡刺激，討厭一成不變。你有時會突然爆衝，做出旁人意想不到的事，成功時很帥氣，翻車時也很精彩。你帶給別人的，是強烈的存在感與生命力，只是偶爾需要學會踩煞車。',
+  reciprocal: '倒數函數。你天生對距離感很敏銳，需要自己的空間。和人相處時，你可以很溫柔，但太靠近會讓你不自在。你擅長在安全的距離裡觀察、思考、分析。真正走進你心裡的人不多，但一旦成為你的圈內人，你會給對方非常真實而深的在意。',
+  piecewise: '分段函數。你在不同場合會呈現不同的自己，面對師長、同學、家人，各有不同模式。這不是假，而是你很懂得調整狀態、讀空氣。你有很清楚的界線：在某些情況會切換成「認真模式」，某些情況是「放鬆模式」。懂你的人會發現，你的每一面都是真實的你。',
+  constant: '常數函數。你是那種不管外面多吵，自己仍能維持穩定頻率的人。不太需要戲劇化的情節，也不喜歡無謂的起伏。你給人的感覺是「好相處、好預測」。雖然有些人會覺得你無聊，但真正靠近的人會知道，你帶來的是安心，而不是乏味。',
+  gaussian: '高斯函數（鐘形曲線）。你追求的是剛剛好的平衡，不喜歡太極端。你很會照顧團體氣氛，讓每個人在舒服的位置上。你的人格像一個柔和的山峰，中間溫暖、兩邊柔順。你不是那種一直衝到最前面的人，但常是讓一切「合理又舒服」的那個關鍵。',
+  sigmoid: 'Sigmoid 函數（S 型）。你常常一開始看起來沒什麼特別，甚至有點慢，但只要跨過某個臨界點，整個人就會大幅成長。你需要一段適應期，一旦認定一件事或一個人，就會全心投入。你的成長不是線性的，而是關鍵點一到就整個起飛。',
+  circle: '圓函數。你重視的是關係與整體，而不是個別點。你很在意大家是不是都在同一個圈裡，有沒有誰被落下。你擅長把人聚在一起，維持和諧與連結。對你來說，「一起」比「贏過別人」更重要。你是團體裡的連結者與潤滑劑。',
+  hyperbola: '雙曲線函數。你身上有一種安靜的理性氣質，很會保持適當距離。你看事情時常常跳脫情緒，用整體結構來分析。你不喜歡被黏得太緊，也不愛控制別人。別人以為你冷，其實你只是不習慣把溫度放在表面，而是默默用自己的方式在守護。',
+  decay: '指數衰減函數。你是一個懂得「放下」的人，雖然一開始會很在意，但隨著時間，你真的能慢慢淡化那些難受。你不喜歡把自己困在情緒裡太久，會找方法消化、釋懷。你很適合在別人情緒後勁太強時，陪在身旁，提醒對方：其實可以慢慢放過自己。',
+  polyline: '折線函數。你做事講求步驟與階段，不會一口氣衝到底，而是拆成幾段慢慢完成。面對困難時，你不會只用一種方法，而是願意轉彎、換路線。你看起來不算天才型，但非常實際耐走。很多長期的任務，反而是你這種人最終能完成。',
+  random: '隨機函數。你是徹底的自由靈魂，討厭被框住。你的想法跳躍、創意很多，旁人常常跟不上你的頻道。你可能很難長時間待在同一種模式裡，但正是這樣，你才能看見別人看不到的路。你帶來的是驚喜、變化，還有很獨特的幽默感。',
+  factorial: '階乘函數。你在平常看起來也許普通，但一旦進入「關鍵時刻」，戰力會爆表。越多事情交到你手上，你反而越能疊出驚人成果。你很適合在需要爆發力、整合力或最後衝刺的場景裡出現。只是也要記得，偶爾讓自己休息，不用每次都開到最高檔。'
+};
+
+renderQuestion();
+</script>
+</body>
+</html>
